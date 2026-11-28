@@ -1,11 +1,32 @@
 # Handoff notes
 
 Written at the end of the initial build-out session (2026-11-20), updated
-after a validation pass (2026-11-28 morning) and again after resolving the
-Dependabot PR and adding a `Makefile` (2026-11-28 afternoon, same day). For
-whoever (human or AI) picks this up next: **read this file before touching
-the code**, and see the "Project TODO" section in `README.md` for the
-user-facing checklist of deferred work (kept in sync with the detail below).
+after a validation pass (2026-11-28 morning), again after resolving the
+Dependabot PR and adding a `Makefile` (2026-11-28 afternoon), and again after
+both this repo and the Android repo were moved (2026-11-28, later same
+afternoon). For whoever (human or AI) picks this up next: **read this file
+before touching the code**, and see the "Project TODO" section in
+`README.md` for the user-facing checklist of deferred work (kept in sync
+with the detail below).
+
+**Both projects moved on 2026-11-28**: this repo and the Android repo now
+live at `/Users/arthur/projects/MyMovieList-iOS` and
+`/Users/arthur/projects/MyMovieList` (previously under `~/Documents`, which
+is iCloud Drive-synced — see the "Environment gotcha" note further down,
+this is exactly why they moved). If you're reading this from an old clone
+at the `~/Documents` path, that location no longer exists; `cd` to
+`~/projects` instead. Everything (git remotes, `Secrets.xcconfig`, git
+history) survived the move intact and was re-verified (`make ci` and
+`make run` both pass from the new location) — the only thing that doesn't
+carry over automatically is Claude Code's own per-path conversation history
+for the Android repo (keyed by the old absolute path).
+
+One thing *not* related to the move: the Android repo's untracked
+`Interview.kt` file (which earlier sessions were told to never touch/commit)
+was already gone — not deleted via any git operation, not present on disk,
+no trace in git history — by the time of the move. Whatever happened to it
+happened independently, over the roughly 8 days between sessions; nothing
+in this project's tooling removed it.
 
 ## Current state (verified working, not just "should work")
 
@@ -22,7 +43,7 @@ user-facing checklist of deferred work (kept in sync with the detail below).
   caught" below, it's worth reading if CI breaks again.
 - `swiftlint lint` is 100% clean (0 warnings, 0 errors) and `swiftformat --lint .`
   reports nothing to format.
-- Scope mirrors the Android app (`/Users/arthur/Documents/MyMovieList`)
+- Scope mirrors the Android app (`/Users/arthur/projects/MyMovieList`)
   exactly: Home is fully functional, Search/Favorite are literal "under
   construction" placeholders, same as Android today.
 
@@ -64,7 +85,7 @@ reason.
 Fast path — there's a `Makefile` now (see README's "Running without Xcode"):
 
 ```bash
-cd /Users/arthur/Documents/MyMovieList-iOS
+cd /Users/arthur/projects/MyMovieList-iOS
 make ci     # lint + format-check + every package's tests + app build
 make run    # boot a simulator, build, install, launch — for a visual check
 make maestro  # E2E flows against whatever `make run` just installed
@@ -74,7 +95,7 @@ Manual/longhand version of the same thing, useful if you need to see exactly
 which command failed or don't have `make`:
 
 ```bash
-cd /Users/arthur/Documents/MyMovieList-iOS
+cd /Users/arthur/projects/MyMovieList-iOS
 brew install xcodegen swiftlint swiftformat   # if not already installed
 # Secrets.xcconfig should already exist locally (git-ignored) with a real
 # TMDB key. If missing/empty, see "TMDB key" below.
@@ -110,22 +131,26 @@ Finder information, or similar detritus not allowed`, seemingly from stray
 extended attributes picked up inside the repo directory. Building to `/tmp`
 sidesteps it entirely and is what the `Makefile` does.
 
-**Environment gotcha**: this repo lives under `~/Documents`, which is
-commonly iCloud Drive-synced on macOS. Twice now, a tool writing a file at
-almost the same moment as something else touched it produced a stray
-`<name> 2` duplicate (`Color+MyMovieList 2.swift` once, `MyMovieList
-2.xcodeproj` once — the latter broke `xcodebuild`/`make test` outright with
-"contains 2 projects... Specify the project to use with the -project
-option"). If a build/test command suddenly complains about duplicate
-files/projects that shouldn't exist, `ls` the directory for a stray `" 2"`
-copy before assuming the code is broken — just delete the duplicate (the
-non-"2" one is always the real one in both cases observed so far).
+**Environment gotcha (historical — repo has since moved, see top of file)**:
+this repo used to live under `~/Documents`, which is iCloud Drive-synced on
+macOS (confirmed: the `FPCKService` iCloud file-provider daemon had an open
+handle into this directory). A tool writing a file at almost the same moment
+as something else touched it repeatedly produced stray `<name> 2`/`3`/`4`
+duplicates — `Color+MyMovieList 2.swift` once, and by the end, THREE stray
+`MyMovieList N.xcodeproj` copies had silently accumulated across the
+session's many `xcodegen generate` runs, finally breaking `xcodebuild`/`make
+test` outright with "contains 3 projects... Specify the project to use with
+the -project option" (and that's what triggered moving both projects to
+`~/projects`, which isn't iCloud-synced). If this ever recurs anywhere:
+`ls` the directory for a stray `" N"` copy before assuming the code is
+broken — delete the duplicates (the plain, un-numbered name is always the
+real one in every case observed so far), then `make clean && make ci`.
 
 ## TMDB key
 
 The real key lives only in two gitignored places, never in this repo's
 history: `Secrets.xcconfig` here, and `local.properties` in the Android
-project (`/Users/arthur/Documents/MyMovieList/local.properties`, key
+project (`/Users/arthur/projects/MyMovieList/local.properties`, key
 `API_KEY`). If `Secrets.xcconfig` is missing or its `TMDB_API_KEY` is empty,
 copy the value from that Android `local.properties` file (same TMDB account,
 same key — don't generate a new one unless the user says the key was
@@ -155,8 +180,8 @@ fresh Claude Code session should have Maestro tools available directly
 without needing the CLI commands above.
 
 Flows exist in both repos:
-- `/Users/arthur/Documents/MyMovieList-iOS/.maestro/` — pushed, verified passing.
-- `/Users/arthur/Documents/MyMovieList/.maestro/` — committed locally on
+- `/Users/arthur/projects/MyMovieList-iOS/.maestro/` — pushed, verified passing.
+- `/Users/arthur/projects/MyMovieList/.maestro/` — committed locally on
   branch `app/kmp-migration`, **not pushed** (pending user decision — ask
   before pushing, that repo had other uncommitted work in progress,
   `Interview.kt`, that is not related to this project and must not be
@@ -192,7 +217,7 @@ Flows exist in both repos:
   but the user was told and has not yet decided whether to rotate it.
 - ~~Dependabot PR #1 (`actions/checkout` 4→7)~~ — **resolved 2026-11-28**:
   merged master into its branch to pick up the CI fix, CI passed, merged.
-- **Android repo's Maestro flows** (`/Users/arthur/Documents/MyMovieList/.maestro/`,
+- **Android repo's Maestro flows** (`/Users/arthur/projects/MyMovieList/.maestro/`,
   committed locally on `app/kmp-migration`) are still unpushed as of
   2026-11-28 — same pending-decision status as before, nothing changed here.
 
