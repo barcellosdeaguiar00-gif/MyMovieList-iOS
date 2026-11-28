@@ -183,11 +183,13 @@ Flows exist in both repos:
 - `/Users/arthur/projects/MyMovieList-iOS/.maestro/` — pushed, verified passing.
 - `/Users/arthur/projects/MyMovieList/.maestro/` — committed locally on
   branch `app/kmp-migration`, **not pushed** (pending user decision — ask
-  before pushing, that repo had other uncommitted work in progress,
-  `Interview.kt`, that is not related to this project and must not be
-  touched/committed). Also not yet run against a real Android emulator (none
-  was available in the session that wrote them) — only the iOS side has been
-  actually executed.
+  before pushing). The Android repo is git-clean as of 2026-11-28 (the
+  `Interview.kt` caution mentioned in earlier versions of this file no
+  longer applies — see the move note at the top), so there's nothing else
+  to worry about disturbing there; it's just unpushed because nobody's
+  confirmed they want it pushed yet. Also not yet run against a real
+  Android emulator (none was available in the session that wrote them) —
+  only the iOS side has been actually executed.
 
 ## What's NOT done yet (real gaps, not just "nice to have")
 
