@@ -1,8 +1,11 @@
 # Handoff notes
 
-Written at the end of the initial build-out session (2026-11-20) and updated
-after a follow-up validation pass (2026-11-28), for whoever (human or AI)
-picks this up next. Read this before touching the code.
+Written at the end of the initial build-out session (2026-11-20), updated
+after a validation pass (2026-11-28 morning) and again after resolving the
+Dependabot PR and adding a `Makefile` (2026-11-28 afternoon, same day). For
+whoever (human or AI) picks this up next: **read this file before touching
+the code**, and see the "Project TODO" section in `README.md` for the
+user-facing checklist of deferred work (kept in sync with the detail below).
 
 ## Current state (verified working, not just "should work")
 
@@ -58,6 +61,18 @@ reason.
 
 ## How to pick this up and verify it still works
 
+Fast path — there's a `Makefile` now (see README's "Running without Xcode"):
+
+```bash
+cd /Users/arthur/Documents/MyMovieList-iOS
+make ci     # lint + format-check + every package's tests + app build
+make run    # boot a simulator, build, install, launch — for a visual check
+make maestro  # E2E flows against whatever `make run` just installed
+```
+
+Manual/longhand version of the same thing, useful if you need to see exactly
+which command failed or don't have `make`:
+
 ```bash
 cd /Users/arthur/Documents/MyMovieList-iOS
 brew install xcodegen swiftlint swiftformat   # if not already installed
@@ -87,6 +102,24 @@ UDID=$(xcrun simctl list devices | grep "iPhone 17 (" | grep -oE '[0-9A-F-]{36}'
 maestro --udid "$UDID" test .maestro/home_loads_popular_movies.yaml
 maestro --udid "$UDID" test .maestro/tab_navigation.yaml
 ```
+
+Note on `make run`/the manual `-derivedDataPath` above: use `/tmp/...` or
+`$(RUN_DERIVED_DATA)` (outside the repo), not a path under the repo like
+`.build/xcodebuild` — that failed once with `CodeSign ... resource fork,
+Finder information, or similar detritus not allowed`, seemingly from stray
+extended attributes picked up inside the repo directory. Building to `/tmp`
+sidesteps it entirely and is what the `Makefile` does.
+
+**Environment gotcha**: this repo lives under `~/Documents`, which is
+commonly iCloud Drive-synced on macOS. Twice now, a tool writing a file at
+almost the same moment as something else touched it produced a stray
+`<name> 2` duplicate (`Color+MyMovieList 2.swift` once, `MyMovieList
+2.xcodeproj` once — the latter broke `xcodebuild`/`make test` outright with
+"contains 2 projects... Specify the project to use with the -project
+option"). If a build/test command suddenly complains about duplicate
+files/projects that shouldn't exist, `ls` the directory for a stray `" 2"`
+copy before assuming the code is broken — just delete the duplicate (the
+non-"2" one is always the real one in both cases observed so far).
 
 ## TMDB key
 
@@ -157,13 +190,8 @@ Flows exist in both repos:
   printed to a background subagent's own tool output (never committed, never
   shown to the user in chat) while debugging the Info.plist wiring. Low risk,
   but the user was told and has not yet decided whether to rotate it.
-- **Dependabot PR #1** (`actions/checkout` 4→7) is open but stuck: it was
-  created before the CI scheme fix above, so every run against it failed on
-  the same bug. Needs its branch updated with master (GitHub's "Update
-  branch" button, or merge/rebase locally) so CI can actually run against it
-  and it can be merged. Not done in the 2026-11-28 session because pushing to
-  a pre-existing Dependabot-owned branch was outside what was explicitly
-  asked/authorized that session — ask the user first.
+- ~~Dependabot PR #1 (`actions/checkout` 4→7)~~ — **resolved 2026-11-28**:
+  merged master into its branch to pick up the CI fix, CI passed, merged.
 - **Android repo's Maestro flows** (`/Users/arthur/Documents/MyMovieList/.maestro/`,
   committed locally on `app/kmp-migration`) are still unpushed as of
   2026-11-28 — same pending-decision status as before, nothing changed here.
