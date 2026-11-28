@@ -32,8 +32,14 @@ private enum TestError: Error, Equatable {
 
 private func makeMovies() -> [Movie] {
     [
-        Movie(title: "Movie A", originalLanguage: "en", releaseDate: "2024-01-01", posterUrl: "https://example.com/a.jpg"),
-        Movie(title: "Movie B", originalLanguage: "pt", releaseDate: "2024-02-02", posterUrl: "https://example.com/b.jpg")
+        Movie(
+            title: "Movie A", originalLanguage: "en",
+            releaseDate: "2024-01-01", posterUrl: "https://example.com/a.jpg"
+        ),
+        Movie(
+            title: "Movie B", originalLanguage: "pt",
+            releaseDate: "2024-02-02", posterUrl: "https://example.com/b.jpg"
+        )
     ]
 }
 

@@ -26,8 +26,14 @@ private enum TestError: Error, Equatable {
 @Test
 func executeReturnsMoviesFromRepositoryOnSuccess() async throws {
     let expected = [
-        Movie(title: "Movie A", originalLanguage: "en", releaseDate: "2024-01-01", posterUrl: "https://example.com/a.jpg"),
-        Movie(title: "Movie B", originalLanguage: "pt", releaseDate: "2024-02-02", posterUrl: "https://example.com/b.jpg")
+        Movie(
+            title: "Movie A", originalLanguage: "en",
+            releaseDate: "2024-01-01", posterUrl: "https://example.com/a.jpg"
+        ),
+        Movie(
+            title: "Movie B", originalLanguage: "pt",
+            releaseDate: "2024-02-02", posterUrl: "https://example.com/b.jpg"
+        )
     ]
     let useCase = GetPopularMoviesListUseCase(movieRepository: MockMovieRepository(behavior: .success(expected)))
 

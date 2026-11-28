@@ -14,7 +14,11 @@ public struct URLSessionAPIClient: APIClient {
 
     /// api_key is appended as a query parameter on every request (mirrors the Ktor
     /// ApiKeyPlugin on the Android side), not sent as a header.
-    public static func buildRequest(page: Int, baseURL: String = TMDBSecrets.baseURL, apiKey: String = TMDBSecrets.apiKey) -> URLRequest {
+    public static func buildRequest(
+        page: Int,
+        baseURL: String = TMDBSecrets.baseURL,
+        apiKey: String = TMDBSecrets.apiKey
+    ) -> URLRequest {
         var components = URLComponents(string: baseURL + "popular")
         components?.queryItems = [
             URLQueryItem(name: "page", value: String(page)),
@@ -58,7 +62,8 @@ public struct URLSessionAPIClient: APIClient {
 
     public static func mapURLError(_ error: URLError) -> AppError {
         switch error.code {
-        case .notConnectedToInternet, .timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dataNotAllowed, .internationalRoamingOff:
+        case .notConnectedToInternet, .timedOut, .networkConnectionLost, .cannotConnectToHost,
+             .cannotFindHost, .dataNotAllowed, .internationalRoamingOff:
             .noConnection
         default:
             .generic

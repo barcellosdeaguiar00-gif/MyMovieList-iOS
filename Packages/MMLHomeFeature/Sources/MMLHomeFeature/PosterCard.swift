@@ -16,7 +16,7 @@ struct PosterCard: View {
             case let .success(image):
                 image
                     .resizable()
-                    .aspectRatio(contentMode: .fit)
+                    .scaledToFit()
             default:
                 placeholder
             }
@@ -35,7 +35,7 @@ struct PosterCard: View {
         ZStack {
             Image.mmlIconFilm()
                 .resizable()
-                .aspectRatio(contentMode: .fit)
+                .scaledToFit()
             ProgressView()
         }
     }
