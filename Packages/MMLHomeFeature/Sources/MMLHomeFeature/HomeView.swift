@@ -35,7 +35,10 @@ public struct HomeView: View {
         }
     }
 
-    // TODO: map other api endpoints
+    // swiftlint:disable:next todo
+    // TODO: map other api endpoints — intentionally carried over verbatim from the
+    // Android app's own HomeScreen.kt; these 3 sections are still synthesized from a
+    // single endpoint on both platforms, not a mirror gap.
     private func makeMovieSections(_ movies: [Movie]) -> [MovieSection] {
         [
             MovieSection(title: "Popular", movies: movies),

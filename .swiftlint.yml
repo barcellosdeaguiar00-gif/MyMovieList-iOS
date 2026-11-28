@@ -1,7 +1,6 @@
 disabled_rules:
   - legacy_constructor
-  - operator_whitespace
-  - variable_name
+  - function_name_whitespace
 
 opt_in_rules:
   - force_unwrapping

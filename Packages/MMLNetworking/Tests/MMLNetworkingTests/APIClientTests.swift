@@ -7,7 +7,11 @@ import Testing
 struct BuildRequestTests {
     @Test("includes page and api_key query items with correct values")
     func includesExpectedQueryItems() {
-        let request = URLSessionAPIClient.buildRequest(page: 2, baseURL: "https://api.themoviedb.org/3/movie/", apiKey: "test-key")
+        let request = URLSessionAPIClient.buildRequest(
+            page: 2,
+            baseURL: "https://api.themoviedb.org/3/movie/",
+            apiKey: "test-key"
+        )
 
         guard let url = request.url, let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
             Issue.record("Request has no valid URL")
@@ -21,7 +25,11 @@ struct BuildRequestTests {
 
     @Test("appends popular path to the base URL")
     func appendsPopularPath() {
-        let request = URLSessionAPIClient.buildRequest(page: 1, baseURL: "https://api.themoviedb.org/3/movie/", apiKey: "test-key")
+        let request = URLSessionAPIClient.buildRequest(
+            page: 1,
+            baseURL: "https://api.themoviedb.org/3/movie/",
+            apiKey: "test-key"
+        )
 
         #expect(request.url?.path == "/3/movie/popular")
     }
@@ -62,12 +70,14 @@ struct ErrorMappingTests {
     @Test("maps a 404 status code to AppError.http with code 404")
     func maps404() {
         let data = Data(#"{"status_message": "Resource not found"}"#.utf8)
-        #expect(URLSessionAPIClient.mapHTTPError(statusCode: 404, data: data) == .http(message: "Resource not found", code: 404))
+        let expected = AppError.http(message: "Resource not found", code: 404)
+        #expect(URLSessionAPIClient.mapHTTPError(statusCode: 404, data: data) == expected)
     }
 
     @Test("maps a 500 status code to AppError.http with code 500")
     func maps500() {
         let data = Data("".utf8)
-        #expect(URLSessionAPIClient.mapHTTPError(statusCode: 500, data: data) == .http(message: "HTTP error", code: 500))
+        let expected = AppError.http(message: "HTTP error", code: 500)
+        #expect(URLSessionAPIClient.mapHTTPError(statusCode: 500, data: data) == expected)
     }
 }

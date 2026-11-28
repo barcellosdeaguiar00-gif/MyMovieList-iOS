@@ -14,7 +14,7 @@ public struct RetryView: View {
 
             Image.mmlErrorDrawable()
                 .resizable()
-                .aspectRatio(contentMode: .fit)
+                .scaledToFit()
             Text("Ops... Something Went Wrong")
                 .mmlBodyLarge()
                 .foregroundStyle(Color.mmlOnSurface)

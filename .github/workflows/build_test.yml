@@ -28,20 +28,30 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      # MMLCore/MMLDomain/MMLNetworking/MMLData have no UIKit-only code, so plain
+      # `swift test` works and sidesteps a real Xcode-version inconsistency: a
+      # standalone single-product SPM package's implicit scheme has no Test
+      # action configured on Xcode 16 (CI), even though it does on newer Xcode
+      # (what was used locally when these were first written) — see HANDOFF.md.
       - name: Run MMLCore tests
-        run: xcodebuild test -scheme MMLCore -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16'
+        run: cd Packages/MMLCore && swift test
 
       - name: Run MMLDomain tests
-        run: xcodebuild test -scheme MMLDomain -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16'
+        run: cd Packages/MMLDomain && swift test
 
       - name: Run MMLNetworking tests
-        run: xcodebuild test -scheme MMLNetworking -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16'
+        run: cd Packages/MMLNetworking && swift test
 
       - name: Run MMLData tests
-        run: xcodebuild test -scheme MMLData -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16'
+        run: cd Packages/MMLData && swift test
 
-      - name: Run MMLHomeFeature tests
-        run: xcodebuild test -scheme MMLHomeFeature -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16'
+      # MMLHomeFeature depends on MMLTheme's UIKit-only image helpers, so it can't
+      # use plain `swift test`. Instead of the fragile implicit per-package scheme,
+      # its test target is wired into the MyMovieList app scheme's Test action in
+      # project.yml (deterministic, since XcodeGen generates that scheme from
+      # committed YAML rather than Xcode's own heuristics).
+      - name: Run MMLHomeFeature tests (via the app scheme)
+        run: xcodebuild test -scheme MyMovieList -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16'
 
       - name: Build MyMovieList app
         run: xcodebuild build -scheme MyMovieList -destination 'generic/platform=iOS Simulator'
