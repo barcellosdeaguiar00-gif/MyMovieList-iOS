@@ -1,14 +1,18 @@
 # Handoff notes
 
+**2026-12-27**: CI wiring for `mobile-test-automator` is in place.
+`.github/workflows/mobile-e2e.yml` builds the app and calls the reusable
+workflow (pinned to the `v0.2.0` commit) on every PR to `master`. Hoverfly
+answers every TMDB call from `e2e/mocks/hoverfly-simulation.json`, so the run
+needs no TMDB key and no secret. See "End-to-end tests" in `README.md`.
+
 **2026-11-28, later session**: validated `mobile-test-automator`
 (`~/projects/mobile-test-automator`) end-to-end against this app — `.maestro/`
 flows pass locally (Home + tab navigation), including Hoverfly network
 mocking via the new `--ios-proxy` flag (intercepts the real TMDB call).
-**CI wiring is still pending**: no `.github/workflows/mobile-e2e.yml` calling
-the reusable workflow exists yet here. User authorized pushing this setup
-directly to `main` (no PR needed) once done. Full status, exact next steps,
-and known bugs found in the *other* two repos (not this one — this app is
-healthy) are in `mobile-test-automator/docs/CONSUMER-INTEGRATION-STATUS.md`.
+Full status, exact next steps, and known bugs found in the *other* two repos
+(not this one — this app is healthy) are in
+`mobile-test-automator/docs/CONSUMER-INTEGRATION-STATUS.md`.
 
 Written at the end of the initial build-out session (2026-11-20), updated
 after a validation pass (2026-11-28 morning), again after resolving the

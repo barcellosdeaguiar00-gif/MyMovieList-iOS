@@ -1,0 +1,61 @@
+name: Mobile E2E
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Both jobs use Intel runners: GitHub often allocates no arm64 macOS runner to
+  # these repositories, and the reusable workflow's iOS job is validated on Intel.
+  build_ios:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Setup Secrets.xcconfig
+        run: cp Secrets.xcconfig.sample Secrets.xcconfig
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      # Hoverfly answers every TMDB call (e2e/mocks/hoverfly-simulation.json), so the
+      # key only has to be non-empty. The real API rejects this key, so the flows
+      # fail if a request ever bypasses the mocks.
+      - name: Build the Simulator app
+        run: |
+          xcodebuild build -scheme MyMovieList \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            TMDB_API_KEY=mocked-by-hoverfly
+          mkdir ios-artifact
+          cp -R "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/MyMovieList.app" ios-artifact/
+
+      - name: Upload the Simulator app
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-simulator-app
+          path: ios-artifact
+          if-no-files-found: error
+
+  e2e:
+    needs: build_ios
+    permissions:
+      checks: write
+      contents: read
+    uses: barcellosdeaguiar00-gif/mobile-test-automator/.github/workflows/mobile-e2e.yml@0672cca4669b7ccf346b228004c5f8b3bc432cb1 # v0.2.0
+    with:
+      flow-path: .maestro
+      simulation-path: e2e/mocks/hoverfly-simulation.json
+      ios-app-artifact: ios-simulator-app
+      ios-app-path: MyMovieList.app
+      ios-runner: macos-15-intel
+      run-android: false
+      trust-hoverfly-ca: true

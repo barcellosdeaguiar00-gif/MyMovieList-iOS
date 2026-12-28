@@ -18,6 +18,9 @@ practices instead of sharing code with the Android app.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) generates the `.xcodeproj` from `project.yml`
 - SwiftLint + SwiftFormat for code quality
 - GitHub Actions CI for automated lint, format, test, and build checks
+- [Maestro](https://maestro.dev) end-to-end flows, run in CI by
+  [mobile-test-automator](https://github.com/barcellosdeaguiar00-gif/mobile-test-automator)
+  against Hoverfly mocks
 
 ## Architecture
 
@@ -75,6 +78,27 @@ sequence GitHub Actions runs on every PR to `master`
 doesn't already exist) once you have a real `Secrets.xcconfig` configured —
 running `cp` directly, unlike `make setup`, will silently overwrite your real
 TMDB key with the empty sample.
+
+### End-to-end tests
+
+Every PR to `master` also runs the Maestro flows in `.maestro/` on an iOS
+Simulator (`.github/workflows/mobile-e2e.yml`). The workflow builds the app,
+then calls the reusable workflow of
+[mobile-test-automator](https://github.com/barcellosdeaguiar00-gif/mobile-test-automator).
+That workflow starts Hoverfly and routes the Simulator's traffic through it.
+
+Hoverfly answers the TMDB calls from `e2e/mocks/hoverfly-simulation.json`:
+the popular-movies list and the poster images. The run needs no TMDB key and
+no secret, so it also works on PRs from forks. The CI build uses a placeholder
+key that the real API rejects. If a request bypasses the mocks, the Home
+screen shows the retry view and the flows fail.
+
+When the app calls a new TMDB route, add a pair for that route to the
+simulation file.
+
+`make maestro` runs the same flows against the real TMDB API with your own
+key. To run them with the mocks on your Mac, follow the local steps in the
+[adoption guide](https://github.com/barcellosdeaguiar00-gif/mobile-test-automator/blob/main/docs/adoption-guide.md).
 
 ## Scope
 

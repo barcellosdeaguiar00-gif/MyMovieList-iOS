@@ -1,6 +1,7 @@
 appId: com.barcellosdeaguiar.MyMovieList
 ---
-- launchApp
+- launchApp:
+    clearState: true
 - extendedWaitUntil:
     visible: "Popular"
-    timeout: 15000
+    timeout: 60000

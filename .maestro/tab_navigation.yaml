@@ -1,11 +1,26 @@
 appId: com.barcellosdeaguiar.MyMovieList
 ---
-- launchApp
-- tapOn: "Search"
-- assertVisible: "Under construction"
-- tapOn: "Favorite"
-- assertVisible: "Under construction"
-- tapOn: "Home"
+- launchApp:
+    clearState: true
+# On slow CI runners a tap is lost while the app is still loading.
 - extendedWaitUntil:
     visible: "Popular"
-    timeout: 15000
+    timeout: 60000
+- tapOn:
+    text: "Search"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Under construction"
+    timeout: 60000
+- tapOn:
+    text: "Favorite"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Under construction"
+    timeout: 60000
+- tapOn:
+    text: "Home"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Popular"
+    timeout: 60000
